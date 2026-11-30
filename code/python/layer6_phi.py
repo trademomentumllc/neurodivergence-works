@@ -378,7 +378,7 @@ class PHIManager:
         compartment = self._compartments[compartment_id]
 
         # Check access (bypass for system user)
-        if user_id != "system" and user_id not in compartment.access_list:
+        if user_id not in compartment.access_list:
             self._log_audit(
                 action="retrieve_phi",
                 user_id=user_id,
@@ -442,7 +442,7 @@ class PHIManager:
         compartment = self._compartments[compartment_id]
 
         # Check access
-        if user_id != "system" and user_id not in compartment.access_list:
+        if user_id not in compartment.access_list:
             self._log_audit(
                 action="update_phi",
                 user_id=user_id,
@@ -503,8 +503,8 @@ class PHIManager:
 
         compartment = self._compartments[compartment_id]
 
-        # Only allow deletion by users in access list (or system)
-        if user_id != "system" and user_id not in compartment.access_list:
+        # The caller identity must be explicitly authorized; names grant no privilege.
+        if user_id not in compartment.access_list:
             self._log_audit(
                 action="delete_phi",
                 user_id=user_id,
@@ -539,6 +539,17 @@ class PHIManager:
             raise KeyError(f"Compartment not found: {compartment_id}")
 
         compartment = self._compartments[compartment_id]
+        if granting_user not in compartment.access_list:
+            self._log_audit(
+                action="grant_access",
+                user_id=granting_user,
+                compartment_id=compartment_id,
+                resource_type=compartment.resource_type,
+                success=False,
+                metadata={"error": "Access denied", "requested_for": user_id}
+            )
+            raise PermissionError(f"User {granting_user} lacks access to grant permissions")
+
         compartment.access_list.add(user_id)
 
         self._log_audit(
@@ -561,6 +572,17 @@ class PHIManager:
             raise KeyError(f"Compartment not found: {compartment_id}")
 
         compartment = self._compartments[compartment_id]
+        if revoking_user not in compartment.access_list:
+            self._log_audit(
+                action="revoke_access",
+                user_id=revoking_user,
+                compartment_id=compartment_id,
+                resource_type=compartment.resource_type,
+                success=False,
+                metadata={"error": "Access denied", "requested_for": user_id}
+            )
+            raise PermissionError(f"User {revoking_user} lacks access to revoke permissions")
+
         compartment.access_list.discard(user_id)
 
         self._log_audit(

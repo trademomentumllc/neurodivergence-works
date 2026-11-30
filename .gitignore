@@ -51,3 +51,7 @@ htmlcov/
 # OS
 .DS_Store
 Thumbs.db
+
+# Required project records (override global ignore rules)
+!AGENTS.md
+!REQUIREMENTS.md
