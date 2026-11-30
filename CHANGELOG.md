@@ -3,6 +3,15 @@
 All notable changes to the Eight-Layer Quantum-Hardened Security 
 Architecture.
 
+## [Unreleased] - Local security review 2026-11-30
+
+### Security
+- Removed the Layer 6 implicit `system` identity bypass for PHI read, update, and delete operations.
+- Required explicit compartment membership before granting or revoking access.
+- Added regression tests for unauthorized and authorized Layer 6 access flows.
+
+This entry describes uncommitted local changes only; no hosted branch was modified.
+
 ## [2.0.0] - 2025-12-23
 
 ### Added
